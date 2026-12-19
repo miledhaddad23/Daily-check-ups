@@ -618,6 +618,11 @@ function viewFood() {
     h += '</article>';
   });
 
+  // Personal supplements: saved with the app only, never written to the coach's sheet, no macros.
+  const supps = st.supps || {};
+  h += '<div class="label-sm">Supplements</div><div class="card">' + MY_SUPPS.map(([k, name]) =>
+    '<div class="row"><span class="label">' + name + '</span><button class="check" data-act="supp" data-v="' + k + '" aria-pressed="' + !!supps[k] + '" aria-label="' + name + ' taken">' + ICON.tick + '</button></div>').join('') + '</div>';
+
   h += '<div class="label-sm">Off-plan food</div><div class="card">';
   (st.extras || []).forEach((e, i) => {
     h += '<div class="row"><span class="label">' + esc(e.food) + '<span class="hint">' + fmt(macros(e.food, e.qty).k) + ' kcal</span></span>' +
@@ -688,6 +693,7 @@ function viewWeek() {
 }
 
 /* ---------- Calendar */
+const MY_SUPPS = [['creatine', 'Creatine'], ['magnesium', 'Magnesium'], ['fishoil', 'Fish oil']];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 function viewCalendar() {
   const anim = S.calAnim ? ' in' : '';
@@ -879,6 +885,7 @@ document.addEventListener('click', (ev) => {
       queueSave('habit:' + date + ':' + row, async () => { const r = await call('saveHabit', { date, row, done: hb.done }); S.days[date].habits = r.habits; }, 0);
       break;
     }
+    case 'supp': { const s = d.state.supps = d.state.supps || {}; s[el.dataset.v] = !s[el.dataset.v]; render(); saveMealsSoon(); break; }
     case 'eaten': { const ms = mealState(d.state, Number(el.dataset.m)); ms.eaten = !ms.eaten; d.state.logged = true; render(); saveMealsSoon(); break; }
     case 'opt': { mealState(d.state, Number(el.dataset.m)).option = Number(el.dataset.v); render(); saveMealsSoon(); break; }
     case 'swap': { const ms = mealState(d.state, Number(el.dataset.m)); ms.swap[ms.option + ':' + el.dataset.i] = el.dataset.v; render(); saveMealsSoon(); break; }
