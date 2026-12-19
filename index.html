@@ -472,10 +472,10 @@ async function openDay(date) {
 function showKey(reason) {
   const tried = !!S.key;
   S.key = null; store('key', null);
-  const msg = reason === 'locked' ? 'Too many wrong tries. Wait 10 minutes, then try again.' : reason === 'bad_key' && tried ? 'That key didn\'t match. Try again.' : '';
+  const msg = reason === 'locked' ? 'Too many wrong tries. The app is locked for 24 hours.' : reason === 'bad_key' && tried ? 'That key didn\'t match. Try again.' : '';
   app.innerHTML = '<div class="center"><form class="pin" id="keyform">' + plates(36) +
-    '<h1>Check-in</h1><p>Enter your key. You only need to do this once on this phone.</p>' +
-    '<input id="keyin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="Key" autofocus>' +
+    '<h1>Check-in</h1><p>Enter or paste your key. You only need to do this once on this phone.</p>' +
+    '<input id="keyin" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="40" aria-label="Key" autofocus>' +
     '<button class="primary" type="submit">Open</button><div class="err" role="alert">' + esc(msg) + '</div></form></div>';
   document.getElementById('keyform').addEventListener('submit', (ev) => {
     ev.preventDefault();
